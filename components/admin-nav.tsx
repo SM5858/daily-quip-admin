@@ -5,8 +5,14 @@ import { displayName, type AdminProfile } from "@/lib/types";
 const LINKS = [
   { href: "/", label: "Overview" },
   { href: "/media", label: "AI media" },
+  { href: "/requests", label: "Requests" },
+  { href: "/prompts", label: "Prompts" },
+  { href: "/terms", label: "Terms" },
+  { href: "/models", label: "Models" },
+  { href: "/images", label: "Images" },
   { href: "/users", label: "Users" },
   { href: "/votes", label: "Votes" },
+  { href: "/access", label: "Access" },
 ];
 
 export default function AdminNav({ profile }: { profile: AdminProfile }) {
