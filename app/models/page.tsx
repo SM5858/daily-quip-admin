@@ -36,6 +36,16 @@ export default async function ModelsPage() {
     },
     { name: "model_id", label: "Model id", required: true, mono: true, placeholder: "gemini-3.6-flash" },
     { name: "label", label: "Label", required: true, placeholder: "Gemini 3.6 Flash" },
+    {
+      name: "modality",
+      label: "Modality",
+      type: "select",
+      required: true,
+      options: [
+        { value: "text", label: "Text — writes captions" },
+        { value: "image", label: "Image — for prompt chain image steps" },
+      ],
+    },
     { name: "sort_order", label: "Order", type: "number", placeholder: "10" },
     { name: "notes", label: "Notes", type: "textarea" },
     { name: "is_default", label: "default", type: "checkbox" },
@@ -58,6 +68,12 @@ export default async function ModelsPage() {
             disabled rows. A 429 or 503 — which the free tier returns under load
             — moves on to the next one. Disable a model here and the next
             generation stops using it.
+          </p>
+          <p className="mt-3 text-sm text-muted">
+            <strong>Modality</strong> keeps the two populations apart: the public
+            app only ever tries text models, and the prompt chain tool only
+            tries image models for a step whose output is an image. One registry,
+            two consumers.
           </p>
         </Card>
 
@@ -99,6 +115,9 @@ export default async function ModelsPage() {
                 <>
                   <p className="flex flex-wrap items-center gap-2 font-medium">
                     {model.label}
+                    {model.modality === "image" ? (
+                      <Badge tone="accent">image</Badge>
+                    ) : null}
                     {model.is_default ? <Badge tone="accent">default</Badge> : null}
                     {!model.enabled && <Badge tone="warn">disabled</Badge>}
                     <span className="text-xs font-normal text-muted">

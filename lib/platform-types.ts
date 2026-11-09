@@ -13,6 +13,8 @@ export type LlmModel = {
   provider_id: string;
   model_id: string;
   label: string;
+  /** Text models write captions; image models are for the prompt chain tool. */
+  modality: "text" | "image";
   enabled: boolean;
   is_default: boolean;
   sort_order: number;
@@ -24,6 +26,12 @@ export type PromptChain = {
   slug: string;
   name: string;
   description: string | null;
+  /**
+   * 'caption' chains are the ones this page is about: their steps are joined
+   * into one prompt. 'pipeline' chains run their steps in sequence and are
+   * built in the prompt chain tool.
+   */
+  kind: "caption" | "pipeline";
   mix_weight: number;
   enabled: boolean;
 };

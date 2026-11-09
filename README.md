@@ -9,7 +9,7 @@ app.
 | `/` | Statistics about the database |
 | `/media` | Create, read, update, delete AI generated captions |
 | `/requests` | Read the generation log — every attempt, with each model call |
-| `/prompts` | Read prompt chains and their steps, update the chain **mix**, CRUD generation examples |
+| `/prompts` | Read caption chains and their steps, update the chain **mix**, CRUD generation examples |
 | `/terms` | CRUD the campus vocabulary fed into prompts |
 | `/models` | CRUD LLM providers and models |
 | `/images` | CRUD the avatar bucket, including uploads |
@@ -26,7 +26,7 @@ can never take the feature down:
 
 | Table | How it is used |
 | --- | --- |
-| `prompt_chains` + `prompt_chain_steps` | A chain is picked at random, weighted by `mix_weight`, and its steps are joined into the prompt |
+| `prompt_chains` + `prompt_chain_steps` | A chain of `kind = 'caption'` is picked at random, weighted by `mix_weight`, and its steps are joined into the prompt |
 | `terms` | Flavor terms are listed to the model; banned terms are listed as words to avoid |
 | `generation_examples` | Few-shot pairs for the chosen chain |
 | `llm_providers` + `llm_models` | The model fallback order, and the base URL to call |
@@ -35,6 +35,21 @@ can never take the feature down:
 
 Set the mix to 0/100 in `/prompts` and the next caption comes out in the other
 chain's voice — that is the quickest way to see the wiring is real.
+
+## The third app
+
+`prompt_chains` holds two shapes of chain, told apart by a `kind` column. The
+ones this page manages are `caption` chains: their steps are concatenated into a
+single prompt. The other kind, `pipeline`, has steps that **run in sequence**,
+each reading the output of the one before it; those are created, reordered and
+executed in the
+[prompt chain tool](https://github.com/SM5858/daily-quip-chains), and `/prompts`
+filters them out so the mix on this page only ever describes what the public app
+will actually pick.
+
+`llm_models` is split the same way, by `modality`. Text models write captions;
+image models exist for a pipeline step whose output is an image. One registry,
+two consumers, and `/models` edits both.
 
 ## The wall
 

@@ -32,7 +32,8 @@ const TABLES: Record<
     path: "/models",
     columns: {
       provider_id: "text", model_id: "text", label: "text", notes: "text",
-      sort_order: "number", is_default: "boolean", enabled: "boolean",
+      modality: "text", sort_order: "number", is_default: "boolean",
+      enabled: "boolean",
     },
     ops: ["c", "u", "d"],
   },

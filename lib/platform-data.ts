@@ -27,7 +27,10 @@ export async function getModels(): Promise<LlmModel[]> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("llm_models")
-    .select("id, provider_id, model_id, label, enabled, is_default, sort_order, notes")
+    .select(
+      "id, provider_id, model_id, label, modality, enabled, is_default, sort_order, notes"
+    )
+    .order("modality")
     .order("sort_order")
     .returns<LlmModel[]>();
   return data ?? [];
@@ -37,7 +40,11 @@ export async function getChains(): Promise<PromptChain[]> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("prompt_chains")
-    .select("id, slug, name, description, mix_weight, enabled")
+    .select("id, slug, name, description, kind, mix_weight, enabled")
+    // Caption chains only. A pipeline chain is never picked to write a caption,
+    // so showing it in the mix would be misleading; it is managed in the
+    // prompt chain tool instead.
+    .eq("kind", "caption")
     .order("name")
     .returns<PromptChain[]>();
   return data ?? [];

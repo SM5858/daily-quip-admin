@@ -151,7 +151,19 @@ export default async function PromptsPage() {
         </Card>
 
         <section className="mb-10">
-          <h2 className="mb-3 text-sm font-semibold">Chains</h2>
+          <h2 className="mb-1 text-sm font-semibold">Chains</h2>
+          <p className="mb-3 text-xs text-muted">
+            Caption chains only. The other kind — pipeline chains, whose steps
+            run in sequence instead of being concatenated — are created,
+            reordered and run in the{" "}
+            <a
+              href="https://github.com/SM5858/daily-quip-chains"
+              className="font-medium text-accent hover:underline"
+            >
+              prompt chain tool
+            </a>
+            .
+          </p>
           <CrudSection
             table="prompt_chains"
             fields={CHAIN_FIELDS}
