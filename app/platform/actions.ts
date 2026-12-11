@@ -189,3 +189,42 @@ export async function setSetting(
     message: value ? "Restriction enabled." : "Restriction disabled.",
   };
 }
+
+/**
+ * Saves the whole mix at once, from the slider board on /prompts. Only caption
+ * chains can be touched, and only their weight.
+ */
+export async function saveMix(
+  entries: { id: string; mix_weight: number }[]
+): Promise<{ ok: boolean; message: string }> {
+  await requireSuperadmin();
+
+  if (!Array.isArray(entries) || entries.length === 0 || entries.length > 50) {
+    return { ok: false, message: "Nothing to save." };
+  }
+
+  const clean = entries.map((entry) => ({
+    id: String(entry.id),
+    mix_weight: Math.round(Number(entry.mix_weight)),
+  }));
+
+  if (clean.some((entry) => !(entry.mix_weight >= 0 && entry.mix_weight <= 100))) {
+    return { ok: false, message: "A weight has to be between 0 and 100." };
+  }
+  if (clean.every((entry) => entry.mix_weight === 0)) {
+    return { ok: false, message: "At least one chain needs a weight above zero." };
+  }
+
+  const supabase = await createClient();
+  for (const entry of clean) {
+    const { error } = await supabase
+      .from("prompt_chains")
+      .update({ mix_weight: entry.mix_weight })
+      .eq("id", entry.id)
+      .eq("kind", "caption");
+    if (error) return { ok: false, message: error.message };
+  }
+
+  revalidatePath("/prompts");
+  return { ok: true, message: "Mix saved." };
+}

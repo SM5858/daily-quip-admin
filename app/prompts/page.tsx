@@ -1,5 +1,6 @@
 import AdminNav from "@/components/admin-nav";
 import CrudSection, { type Field } from "@/components/crud-section";
+import MixBoard from "@/components/mix-board";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { requireSuperadmin } from "@/lib/auth";
 import { getChains, getChainSteps, getExamples } from "@/lib/platform-data";
@@ -126,28 +127,18 @@ export default async function PromptsPage() {
           description="A chain is the ordered set of steps that builds a caption prompt. The mix decides how often each chain is picked."
         />
 
-        <Card title="How the mix is read" className="mb-6">
-          <p className="text-sm text-muted">
-            Weights are relative, not percentages — a chain&rsquo;s share is its
-            weight over the total of the enabled ones.
-            {live.length > 0 && totalWeight > 0 ? (
-              <>
-                {" "}
-                Right now:{" "}
-                {live
-                  .map(
-                    (chain) =>
-                      `${chain.name} ${Math.round(
-                        (chain.mix_weight / totalWeight) * 100
-                      )}%`
-                  )
-                  .join(" · ")}
-                .
-              </>
-            ) : (
-              " No chain is enabled, so the app falls back to its built-in prompt."
-            )}
-          </p>
+        <Card
+          title="The mix"
+          hint="How often each voice is picked. Drag a slider and the bar shows the trade-off before anything is saved."
+          className="mb-6"
+        >
+          <MixBoard
+            chains={live.map((chain) => ({
+              id: chain.id,
+              name: chain.name,
+              mix_weight: chain.mix_weight,
+            }))}
+          />
         </Card>
 
         <section className="mb-10">

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import CommandPalette from "@/components/command-palette";
+import NavLinks from "@/components/nav-links";
 import { signOut } from "@/app/auth/actions";
 import { displayName, type AdminProfile } from "@/lib/types";
 
@@ -28,17 +30,9 @@ export default function AdminNav({ profile }: { profile: AdminProfile }) {
           </span>
         </Link>
 
-        <nav className="flex min-w-0 flex-1 items-center gap-4 overflow-x-auto text-sm text-muted [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="whitespace-nowrap transition-colors hover:text-foreground"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
+        <NavLinks links={LINKS} />
+
+        <CommandPalette />
 
         <div className="flex shrink-0 items-center gap-3">
           <span className="hidden text-xs text-muted sm:inline">

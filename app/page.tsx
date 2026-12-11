@@ -1,10 +1,13 @@
 import AdminNav from "@/components/admin-nav";
+import AttentionPanel from "@/components/attention-panel";
 import { Columns, GroupedColumns } from "@/components/charts";
 import { Badge, Card, EmptyState, PageHeader, StatTile } from "@/components/ui";
 import { requireSuperadmin } from "@/lib/auth";
 import { getGenerations, getProfiles, getVotes } from "@/lib/admin-data";
 import { formatDay } from "@/lib/date";
-import { buildStats } from "@/lib/stats";
+import { buildAttention } from "@/lib/attention";
+import { getRequests, getTerms } from "@/lib/platform-data";
+import { buildStats, scoreGenerations } from "@/lib/stats";
 
 export const dynamic = "force-dynamic";
 
@@ -13,11 +16,19 @@ const pct = (value: number) => `${Math.round(value * 100)}%`;
 export default async function OverviewPage() {
   const { profile } = await requireSuperadmin();
 
-  const [profiles, generations, votes] = await Promise.all([
+  const [profiles, generations, votes, terms, requests] = await Promise.all([
     getProfiles(),
     getGenerations(),
     getVotes(),
+    getTerms(),
+    getRequests(),
   ]);
+
+  const attention = buildAttention(
+    [...scoreGenerations(generations, votes).values()],
+    terms,
+    requests
+  );
 
   const stats = buildStats(profiles, generations, votes);
   const { humanVsHouse: hvh, totals } = stats;
@@ -36,9 +47,11 @@ export default async function OverviewPage() {
       <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
         <PageHeader
           eyebrow="Overview"
-          title="What the database is doing"
+          title="What needs doing, and what the numbers say"
           description="Every number here is computed from rows this account can read through RLS — there is no service key in this app."
         />
+
+        <AttentionPanel attention={attention} />
 
         <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <StatTile label="Profiles" value={totals.profiles} hint={`${totals.admins} admin`} />
